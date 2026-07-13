@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="description" content="Prestação de contas financeira da Srª Clotildes com Firebase, gráficos e relatórios.">
+  <title>Prestação de Contas - Srª Clotildes</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="src/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <div id="loader" class="loader"><span></span>Carregando dados seguros...</div>
+  <section id="loginView" class="auth-shell">
+    <div class="auth-card">
+      <div class="brand"><span class="brand-icon">💠</span><div><strong>Srª Clotildes</strong><small>Prestação de Contas</small></div></div>
+      <h1>Controle financeiro familiar</h1>
+      <p>Entre para consultar movimentações, comprovantes, relatórios e gráficos em tempo real.</p>
+      <form id="loginForm" class="form-grid">
+        <label>E-mail<input id="email" type="email" autocomplete="email" required placeholder="familia@email.com"></label>
+        <label>Senha<input id="password" type="password" autocomplete="current-password" required placeholder="••••••••"></label>
+        <label class="check"><input id="remember" type="checkbox" checked> Permanecer conectado</label>
+        <button class="primary" type="submit">Entrar com segurança</button>
+        <button id="resetPassword" class="ghost" type="button">Recuperar senha</button>
+      </form>
+      <div class="demo-note">Configure o Firebase em <code>src/firebase-config.js</code>. Sem configuração, o app abre em modo demonstração local.</div>
+    </div>
+  </section>
+
+  <main id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-icon">💠</span><div><strong id="ownerName">Srª Clotildes</strong><small>Financeiro</small></div></div>
+      <nav>
+        <a href="#dashboard">🏠 Dashboard</a><a href="#movements">📋 Movimentações</a><a href="#uploads">📎 Comprovantes</a><a href="#charts">📊 Gráficos</a><a href="#reports">🧾 Relatórios</a><a href="#settings">⚙️ Configurações</a>
+      </nav>
+      <button id="logoutBtn" class="danger">Sair</button>
+    </aside>
+    <section class="content">
+      <header class="topbar">
+        <div><h2>Prestação de Contas</h2><p id="roleBadge">Visitante/Família</p></div>
+        <div class="top-actions"><button id="themeToggle" class="icon-btn">🌙</button><button id="installBtn" class="icon-btn hidden">📲 Instalar</button></div>
+      </header>
+
+      <section id="dashboard" class="panel active"><div class="cards" id="cards"></div></section>
+
+      <section id="movements" class="panel">
+        <div class="section-head"><h2>Movimentações</h2><button id="newEntryBtn" class="primary admin-only">+ Novo lançamento</button></div>
+        <div class="filters">
+          <input id="searchName" placeholder="Pesquisar descrição"><input id="searchStore" placeholder="Estabelecimento"><select id="filterCategory"><option value="">Todas categorias</option></select><input id="filterMonth" type="month"><input id="filterStart" type="date"><input id="filterEnd" type="date"><button id="clearFilters" class="ghost">Limpar</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th data-sort="date">Data</th><th data-sort="description">Descrição</th><th>Categoria</th><th>Estabelecimento</th><th>Pagamento</th><th data-sort="amount">Valor</th><th>Observações</th><th>PDF</th><th>Imagem</th><th class="admin-only">Ações</th></tr></thead><tbody id="entriesBody"></tbody></table></div>
+        <div class="pagination"><button id="prevPage">Anterior</button><span id="pageInfo"></span><button id="nextPage">Próxima</button></div>
+      </section>
+
+      <section id="uploads" class="panel"><h2>Área de Upload</h2><div id="dropZone" class="drop admin-only">Arraste PDFs, JPG, PNG ou JPEG aqui<input id="fileInput" type="file" multiple accept=".pdf,.jpg,.jpeg,.png"></div><div id="attachmentsGrid" class="attachments"></div><iframe id="pdfViewer" title="Visualizador PDF" class="pdf-viewer"></iframe></section>
+
+      <section id="charts" class="panel"><div class="section-head"><h2>Gráficos</h2><select id="chartType"><option value="bar">Barras</option><option value="line">Linhas</option><option value="pie">Pizza</option><option value="polarArea">Área</option></select></div><div class="chart-grid"><canvas id="mainChart"></canvas><canvas id="trendChart"></canvas></div></section>
+
+      <section id="reports" class="panel"><h2>Relatórios</h2><div class="report-actions"><button id="printReport">Imprimir</button><button id="exportCsv">CSV</button><button id="exportExcel">Excel</button><button id="exportPdf">PDF</button></div><div id="reportOutput" class="report"></div></section>
+
+      <section id="settings" class="panel"><h2>Configurações</h2><form id="settingsForm" class="settings-grid"><label>Responsável<input id="settingOwner" value="Srª Clotildes"></label><label>Moeda<select id="settingCurrency"><option value="BRL">Real (R$)</option><option value="USD">Dólar</option><option value="EUR">Euro</option></select></label><label>Idioma<select id="settingLang"><option value="pt-BR">Português</option><option value="en-US">English</option></select></label><label>Categorias<textarea id="settingCategories">Alimentação, Saúde, Moradia, Transporte, Lazer, Receita</textarea></label><button class="primary admin-only">Salvar configurações</button></form><h3>Histórico de alterações</h3><ul id="auditLog"></ul></section>
+    </section>
+  </main>
+
+  <dialog id="entryDialog"><form id="entryForm" method="dialog" class="form-grid"><h2>Lançamento financeiro</h2><input type="hidden" id="entryId"><label>Data<input id="entryDate" type="date" required></label><label>Tipo<select id="entryType"><option value="income">Receita</option><option value="expense">Despesa</option></select></label><label>Descrição<input id="entryDescription" required></label><label>Categoria<input id="entryCategory" required></label><label>Estabelecimento<input id="entryStore"></label><label>Forma de pagamento<input id="entryPayment"></label><label>Valor<input id="entryAmount" type="number" step="0.01" required></label><label>Observações<textarea id="entryNotes"></textarea></label><menu><button value="cancel" class="ghost">Cancelar</button><button id="saveEntry" class="primary" value="default">Salvar</button></menu></form></dialog>
+  <div id="toast" class="toast"></div>
+</body>
+</html>
